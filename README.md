@@ -1,6 +1,6 @@
-# AM Visitor
+# AMM Tracker
 
-WheelsEye AM Visitor app.
+WheelsEye AMM Tracker app.
 
 - Visitor link: https://wheelseye-branding.github.io/am-visit/?k=...
 - Master Panel: https://wheelseye-branding.github.io/am-visit/admin/
