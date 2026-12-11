@@ -3,7 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0b4a2a">
+  <link rel="manifest" href="/am-visit/admin/manifest.json">
+  <link rel="apple-touch-icon" href="/am-visit/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AMM Master">
   <title>WE AMM Tracker Master — WheelsEye</title>
   <meta name="description" content="विज़िटर, फ़ॉर्म और रिपोर्ट एक जगह · Visitors, form and reports in one place">
   <!-- Link preview on WhatsApp / email -->
@@ -46,6 +51,10 @@
   <script>
     // Apps Script link (/exec). The app opens right here, so the Google banner never shows.
     var APP_URL = 'https://script.google.com/macros/s/AKfycby5OasStA08ZfxH1LN9EnWMAZ6VzCFjDzNKFhx2ozKCMoKcny0G5FR0BEPv0tB1Md9e/exec';
+    // Install support: the app page replaces this page, so the install details are added to it too
+    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/am-visit/sw.js', { scope: '/am-visit/' }).catch(function () {}); } catch (e) {} }
+    var MF = '<link rel="manifest" href="/am-visit/admin/manifest.json"><meta name="theme-color" content="#0b4a2a"><link rel="apple-touch-icon" href="/am-visit/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">';
+    function withInstall(h) { return h.indexOf('rel="manifest"') >= 0 ? h : h.replace(/<head([^>]*)>/i, function (m) { return m + MF; }); }
     function load() {
       document.getElementById('err').style.display = 'none';
       document.getElementById('wait').style.display = 'block';
@@ -55,7 +64,7 @@
         .then(function (html) {
           if (html.indexOf('var BOOT') < 0) throw new Error('not the app');
           try { localStorage.setItem('amv_app_html', html); } catch (e) {}
-          document.open(); document.write(html); document.close();
+          document.open(); document.write(withInstall(html)); document.close();
         })
         .catch(function () {
           document.getElementById('wait').style.display = 'none';
@@ -65,7 +74,7 @@
     // Opened before on this phone? Show the saved app at once (it refreshes itself in the background)
     var saved = null;
     try { if (localStorage.getItem('amv_app_ok') === '1') saved = localStorage.getItem('amv_app_html'); } catch (e) {}
-    function showSaved() { document.open(); document.write(saved); document.close(); }
+    function showSaved() { document.open(); document.write(withInstall(saved)); document.close(); }
     if (saved && saved.indexOf('var BOOT') >= 0) {
       // wait until this small page has finished loading, so the saved app REPLACES it (not added below it)
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(showSaved, 0); });
